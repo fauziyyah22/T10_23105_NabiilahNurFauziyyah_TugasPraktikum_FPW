@@ -5,11 +5,6 @@ use App\Http\Middleware\RoleCheck;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\ProductController;
 
-
-
-Route::get('/product/create', [ProductController::class, 'create'])->name("product-create");
-Route::post('/product', [ProductController::class, 'store'])->name("product-store");
-
 Route::get('/', function () {
     return view('welcome');
 });
@@ -24,12 +19,13 @@ Route::middleware('auth', 'verified', 'RoleCheck:admin')->group(function () {
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 });
 
+// Product Routes
 Route::get('/product', [ProductController::class, 'index'])->name('product-index');
 Route::get('/product/create', [ProductController::class, 'create'])->name('product-create');
 Route::post('/product', [ProductController::class, 'store'])->name('product-store');
-Route::get('/product{id}', [ProductController::class, 'show']);
-Route::get('/product{id}/edit', [ProductController::class, 'edit'])->name('product-edit');
-Route::put('/product{id}', [ProductController::class, 'update'])->name('product-update');
-Route::delete('/product/{id}', [ProductController::class, 'destroy'])->name('product-delete');
+Route::get('/product/{id}', [ProductController::class, 'show'])->name('product-detail');
+Route::get('/product/{id}/edit', [ProductController::class, 'edit'])->name('product-edit');
+Route::put('/product/{id}', [ProductController::class, 'update'])->name('product-update');
+Route::delete('/product/{id}', [ProductController::class, 'destroy'])->name('product-deleted');
 
 require __DIR__.'/auth.php';
