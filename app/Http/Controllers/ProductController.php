@@ -2,8 +2,12 @@
 
 namespace App\Http\Controllers;
 
+use App\Exports\ProductsExport;
+use Maatwebsite\Excel\Facades\Excel;
 use Illuminate\Http\Request;
 use App\Models\Product;
+use Barryvdh\DomPDF\Facade\Pdf;
+use Spatie\Browsershot\Browsershot;
 
 class ProductController extends Controller
 {
@@ -134,5 +138,47 @@ class ProductController extends Controller
             return redirect()->back()->with('success', 'Product berhasil dihapus.');
         }
         return redirect()->back()->with('error', 'Product tidak ditemukan.');
+    }
+
+    public function exportExcel(){
+        return Excel::download(new ProductsExport, 'Stok Produk ' . date('Y-m-d') . '.xlsx');
+    }
+
+    public function exportPdf()
+    {
+        $products = Product::all();
+        $periode = date('d/m/Y') . ' s/d ' . date('d/m/Y');
+        
+        $pdf = PDF::loadView('master-data.product-master.export-pdf', compact('products', 'periode'));
+        $pdf->setPaper('A4', 'landscape');
+        
+        return $pdf->download('Stok Produk ' . date('Y-m-d') . '.pdf');
+    }
+
+    public function exportJpg()
+    {
+        try {
+            $products = Product::all();
+            $periode = date('d/m/Y') . ' s/d ' . date('d/m/Y');
+            
+            // Render view ke HTML
+            $html = view('master-data.product-master.export-pdf', compact('products', 'periode'))->render();
+            
+            // Path untuk menyimpan JPG
+            $jpgPath = storage_path('app/public/Stok Produk ' . date('Y-m-d') . '.jpg');
+            
+            // Convert HTML ke JPG menggunakan Browsershot
+            Browsershot::html($html)
+                ->setScreenshotType('jpeg', 90)
+                ->windowSize(1920, 1080)
+                ->waitUntilNetworkIdle()
+                ->save($jpgPath);
+            
+            // Download JPG
+            return response()->download($jpgPath)->deleteFileAfterSend(true);
+            
+        } catch (\Exception $e) {
+            return redirect()->back()->with('error', 'Gagal export JPG: ' . $e->getMessage());
+        }
     }
 }
